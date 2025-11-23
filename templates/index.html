@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pakistani Business Content Generator with RAG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0c4d2f 0%, #1a5c3e 50%, #0d6d3f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2d3748;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .flag-colors {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .flag-colors div {
+            width: 60px;
+            height: 8px;
+            border-radius: 4px;
+        }
+
+        .green { background: #01411C; }
+        .white { background: #fff; }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+            margin-top: 10px;
+        }
+
+        .tech-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin: 5px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            font-family: 'Poppins', sans-serif;
+            color: #0c4d2f;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #0c4d2f;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #0c4d2f;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #0c4d2f, #1a5c3e);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(12, 77, 47, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #666, #888);
+            margin-top: 10px;
+        }
+
+        /* --- Updated Output Area --- */
+        .output-area {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 2rem;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+            
+            /* Correct Font Family */
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #2d3748;
+            
+            white-space: pre-wrap;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: background 0.3s;
+        }
+
+        .tab.active {
+            background: #0c4d2f;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .document-upload {
+            border: 2px dashed #0c4d2f;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            background: #f0f8f5;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            margin-top: 15px;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            background: #0c4d2f;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .document-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .document-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .document-item h4 {
+            color: #0c4d2f;
+            margin-bottom: 5px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .document-item p {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        .sources {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-left: 4px solid #0c4d2f;
+            border-radius: 5px;
+        }
+
+        .sources h4 {
+            color: #0c4d2f;
+            margin-bottom: 10px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .source-tag {
+            display: inline-block;
+            background: #0c4d2f;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            margin: 5px 5px 5px 0;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0c4d2f;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #0c4d2f;
+        }
+
+        .history-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #666;
+            flex-wrap: wrap;
+        }
+
+        .copy-btn, .download-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        .copy-btn:hover, .download-btn:hover {
+            background: #218838;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+
+        details {
+            margin-top: 10px;
+        }
+
+        summary {
+            cursor: pointer;
+            color: #0c4d2f;
+            font-weight: 600;
+            padding: 5px 0;
+        }
+
+        summary:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .tab {
+                padding: 10px 16px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🇵🇰 Pakistani Business Content Generator</h1>
+            <div class="flag-colors">
+                <div class="green"></div>
+                <div class="white"></div>
+            </div>
+            <p>AI-Powered Content Creation with RAG Technology using LangChain</p>
+            <div style="margin-top: 15px;">
+                <span class="tech-badge">🤖 GPT-3.5-turbo</span>
+                <span class="tech-badge">🔗 LangChain</span>
+                <span class="tech-badge">📚 RAG System</span>
+                <span class="tech-badge">🇵🇰 Pakistani Context</span>
+            </div>
+        </header>
+
+        {% if not api_configured %}
+        <div class="alert alert-warning">
+            ⚠️ <strong>OpenAI API Not Configured:</strong> Please add your OPENAI_API_KEY to the .env file to enable content generation.
+        </div>
+        {% endif %}
+
+        <div class="main-content">
+            <div>
+                <div class="card">
+                    <h2>📝 Generate Content</h2>
+                    <form id="contentForm">
+                        <div class="form-group">
+                            <label>Content Topic/Prompt *</label>
+                            <textarea id="prompt" required placeholder="e.g., Launch new textile collection for Eid season in Lahore"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Industry *</label>
+                            <select id="industry" required>
+                                {% for ind in context.industries %}
+                                <option value="{{ ind }}">{{ ind }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Content Type *</label>
+                            <select id="contentType" required>
+                                {% for type in context.content_types %}
+                                <option value="{{ type }}">{{ type }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>City *</label>
+                            <select id="city" required>
+                                {% for city in context.cities %}
+                                <option value="{{ city }}">{{ city }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Tone</label>
+                            <select id="tone">
+                                {% for t in context.tones %}
+                                <option value="{{ t }}">{{ t }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Language</label>
+                            <select id="language">
+                                {% for lang in context.languages %}
+                                <option value="{{ lang }}">{{ lang }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn" id="generateBtn">✨ Generate Content with AI</button>
+                    </form>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('output')">📄 Generated Content</button>
+                        <button class="tab" onclick="switchTab('knowledge')">📚 Knowledge Base</button>
+                        <button class="tab" onclick="switchTab('history')">🕐 History</button>
+                    </div>
+
+                    <div id="output" class="tab-content active">
+                        <div class="loading" id="loading">
+                            <div class="spinner"></div>
+                            <p>🤖 AI is generating your content with RAG...</p>
+                            <p style="font-size: 0.9em; color: #666; margin-top: 10px;">Searching knowledge base and creating Pakistani business content</p>
+                        </div>
+                        
+                        <div id="result" style="display: none;">
+                            <div class="output-area" id="generatedContent"></div>
+                            <div id="sourcesContainer"></div>
+                            <div style="margin-top: 15px;">
+                                <button class="copy-btn" onclick="copyContent()">📋 Copy to Clipboard</button>
+                                <button class="download-btn" onclick="downloadContent()">💾 Download as TXT</button>
+                            </div>
+                        </div>
+                        
+                        <div id="placeholder" class="output-area">
+                            <p style="text-align: center; color: #999; padding: 80px 20px;">
+                                👆 Fill in the form and click "Generate Content with AI" to create your Pakistani business content<br><br>
+                                🔗 <strong>LangChain RAG System</strong> will search your uploaded documents for relevant context<br>
+                                🤖 <strong>GPT-3.5-turbo</strong> will generate culturally-relevant content<br>
+                                🇵🇰 <strong>Pakistani Business Optimization</strong> included
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="knowledge" class="tab-content">
+                        <div class="document-upload">
+                            <h3 style="color: #0c4d2f; margin-bottom: 15px; font-family: 'Poppins', sans-serif;">📤 Upload Documents to Knowledge Base</h3>
+                            <p>Upload documents (TXT, MD, PDF, DOCX) to enhance content generation with your business information</p>
+                            <p style="font-size: 0.9em; color: #666; margin-top: 10px;">LangChain will process and embed your documents for RAG</p>
+                            
+                            <form id="uploadForm">
+                                <div class="form-group" style="margin-top: 20px;">
+                                    <input type="text" id="docTitle" placeholder="Document Title *" required>
+                                </div>
+                                <div class="form-group">
+                                    <select id="docCategory">
+                                        <option value="General">General</option>
+                                        <option value="Product Info">Product Info</option>
+                                        <option value="Company Info">Company Info</option>
+                                        <option value="Market Research">Market Research</option>
+                                        <option value="Guidelines">Guidelines</option>
+                                        <option value="Pricing">Pricing</option>
+                                        <option value="Services">Services</option>
+                                    </select>
+                                </div>
+                                <div class="file-input-wrapper">
+                                    <label class="file-input-label" for="fileInput">
+                                        📁 Choose File
+                                    </label>
+                                    <input type="file" id="fileInput" accept=".txt,.md,.pdf,.docx" required>
+                                </div>
+                                <button type="submit" class="btn" style="margin-top: 15px;" id="uploadBtn">⬆️ Upload to Knowledge Base</button>
+                            </form>
+                        </div>
+
+                        <h3 style="margin: 20px 0 15px 0; color: #0c4d2f; font-family: 'Poppins', sans-serif;">📚 Uploaded Documents</h3>
+                        <div class="document-list" id="documentList">
+                            <p style="text-align: center; color: #999; padding: 30px;">Loading documents...</p>
+                        </div>
+                    </div>
+
+                    <div id="history" class="tab-content">
+                        <h3 style="margin-bottom: 15px; color: #0c4d2f; font-family: 'Poppins', sans-serif;">🕐 Generation History</h3>
+                        <div id="historyList">
+                            <p style="text-align: center; color: #999; padding: 30px;">No content generated yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentContent = '';
+        let currentMetadata = {};
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'knowledge') {
+                loadDocuments();
+            } else if (tabName === 'history') {
+                loadHistory();
+            }
+        }
+
+        // Generate content
+        document.getElementById('contentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const prompt = document.getElementById('prompt').value;
+            const industry = document.getElementById('industry').value;
+            const contentType = document.getElementById('contentType').value;
+            const city = document.getElementById('city').value;
+            const tone = document.getElementById('tone').value;
+            const language = document.getElementById('language').value;
+
+            const generateBtn = document.getElementById('generateBtn');
+            generateBtn.disabled = true;
+            generateBtn.textContent = '⏳ Generating...';
+
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('placeholder').style.display = 'none';
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        prompt,
+                        industry,
+                        content_type: contentType,
+                        city,
+                        tone,
+                        language
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Generation failed');
+                }
+
+                currentContent = data.content;
+                currentMetadata = { prompt, industry, contentType, city, tone, language };
+
+                document.getElementById('generatedContent').textContent = data.content;
+                
+                // Display sources
+                if (data.sources && data.sources.length > 0) {
+                    const sourcesHTML = `
+                        <div class="sources">
+                            <h4>📚 RAG Sources Used (LangChain Retrieval):</h4>
+                            <p style="margin-bottom: 10px; font-size: 0.9em;">These documents from your knowledge base were used to generate contextual content:</p>
+                            ${data.sources.map(s => `<span class="source-tag">📄 ${s}</span>`).join('')}
+                        </div>
+                    `;
+                    document.getElementById('sourcesContainer').innerHTML = sourcesHTML;
+                } else {
+                    document.getElementById('sourcesContainer').innerHTML = `
+                        <div class="sources" style="background: #fff3cd; border-left-color: #ffc107;">
+                            <h4 style="color: #856404;">ℹ️ No Knowledge Base Documents Used</h4>
+                            <p style="color: #856404; margin-top: 5px;">Upload relevant documents to the Knowledge Base tab for more personalized content!</p>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('result').style.display = 'block';
+            } catch (error) {
+                alert('Error generating content: ' + error.message);
+                document.getElementById('placeholder').style.display = 'block';
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+                generateBtn.disabled = false;
+                generateBtn.textContent = '✨ Generate Content with AI';
+            }
+        });
+
+        // Upload document
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            const fileInput = document.getElementById('fileInput');
+            const title = document.getElementById('docTitle').value;
+            const category = document.getElementById('docCategory').value;
+
+            if (!fileInput.files[0]) {
+                alert('Please select a file');
+                return;
+            }
+
+            formData.append('file', fileInput.files[0]);
+            formData.append('title', title);
+            formData.append('category', category);
+
+            const uploadBtn = document.getElementById('uploadBtn');
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = '⏳ Processing with LangChain...';
+
+            try {
+                const response = await fetch('/upload-document', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`✅ Success! Processed ${data.document.chunks} chunks with LangChain embeddings`);
+                    document.getElementById('uploadForm').reset();
+                    document.querySelector('.file-input-label').textContent = '📁 Choose File';
+                    loadDocuments();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error uploading document: ' + error.message);
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = '⬆️ Upload to Knowledge Base';
+            }
+        });
+
+        // Load documents
+        async function loadDocuments() {
+            try {
+                const response = await fetch('/documents');
+                const documents = await response.json();
+                
+                const listDiv = document.getElementById('documentList');
+                
+                if (documents.length === 0) {
+                    listDiv.innerHTML = `
+                        <p style="text-align: center; color: #999; padding: 30px;">
+                            No documents in knowledge base yet<br>
+                            <span style="font-size: 0.9em;">Upload documents above to enable RAG-powered content generation</span>
+                        </p>
+                    `;
+                    return;
+                }
+
+                listDiv.innerHTML = documents.map(doc => `
+                    <div class="document-item">
+                        <div>
+                            <h4>📄 ${doc.title}</h4>
+                            <p>Category: ${doc.category} | Source: ${doc.source}</p>
+                        </div>
+                        <button class="delete-btn" onclick="deleteDocument('${doc.title}')">🗑️ Delete</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading documents:', error);
+            }
+        }
+
+        // Delete document
+        async function deleteDocument(title) {
+            if (!confirm(`Are you sure you want to delete "${title}"?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/delete-document/${encodeURIComponent(title)}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`✅ Deleted ${data.deleted_chunks} chunks from vector store`);
+                    loadDocuments();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error deleting document: ' + error.message);
+            }
+        }
+
+        // Load history
+        async function loadHistory() {
+            try {
+                const response = await fetch('/history');
+                const history = await response.json();
+                
+                const listDiv = document.getElementById('historyList');
+                
+                if (history.length === 0) {
+                    listDiv.innerHTML = '<p style="text-align: center; color: #999; padding: 30px;">No content generated yet</p>';
+                    return;
+                }
+
+                listDiv.innerHTML = history.reverse().map(item => `
+                    <div class="history-item">
+                        <div class="history-meta">
+                            <span><strong>Industry:</strong> ${item.metadata.industry}</span>
+                            <span><strong>Type:</strong> ${item.metadata.content_type}</span>
+                            <span><strong>City:</strong> ${item.metadata.city}</span>
+                            <span><strong>Language:</strong> ${item.metadata.language}</span>
+                            <span><strong>RAG:</strong> ${item.metadata.rag_used ? '✅ Used' : '❌ Not Used'}</span>
+                        </div>
+                        <p style="margin-bottom: 10px;"><strong>Prompt:</strong> ${item.prompt}</p>
+                        <p style="font-size: 0.9em; color: #666; margin-bottom: 10px;"><strong>Generated:</strong> ${new Date(item.timestamp).toLocaleString()}</p>
+                        ${item.sources.length > 0 ? `
+                            <div style="margin: 10px 0;">
+                                <strong>Sources:</strong> ${item.sources.map(s => `<span class="source-tag">${s}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                        <details>
+                            <summary>View Generated Content</summary>
+                            <pre style="background: #ffffff; padding: 15px; border-radius: 5px; margin-top: 10px; white-space: pre-wrap; max-height: 300px; overflow-y: auto; font-family: 'Inter', sans-serif; line-height: 1.6;">${item.content}</pre>
+                        </details>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        // Copy content
+        function copyContent() {
+            navigator.clipboard.writeText(currentContent).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                console.error('Error copying text: ', err);
+                alert('Failed to copy content');
+            });
+        }
+
+        // Download content
+        function downloadContent() {
+            const blob = new Blob([currentContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `content_${currentMetadata.contentType}_${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // File input display
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name || 'Choose File';
+            const label = document.querySelector('.file-input-label');
+            label.textContent = fileName.length > 30 ? '📁 ' + fileName.substring(0, 30) + '...' : '📁 ' + fileName;
+        });
+
+        // Load documents on page load
+        window.addEventListener('load', () => {
+            loadDocuments();
+        });
+    </script>
+</body>
+</html>

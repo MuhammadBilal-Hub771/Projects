@@ -1,0 +1,14 @@
+flask
+python-dotenv
+langchain
+langchain_openai
+langchain_community
+chromadb
+langchain-chroma
+pypdf
+python-docx
+tiktoken
+pyngrok
+faiss-cpu
+numpy
+pandas
